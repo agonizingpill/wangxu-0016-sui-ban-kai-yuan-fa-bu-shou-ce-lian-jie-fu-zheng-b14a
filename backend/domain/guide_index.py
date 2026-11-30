@@ -60,6 +60,15 @@ def get_section(conn, section_id):
     return found
 
 
+def sections_by_ids(conn, section_ids):
+    ids = sorted({int(section_id) for section_id in section_ids})
+    if not ids:
+        return []
+    return conn.execute(
+        SECTION_QUERY + " WHERE s.id = ANY(%s) ORDER BY d.path,s.fragment", (ids,),
+    ).fetchall()
+
+
 def current_sections(conn, branch, locale):
     return conn.execute(
         SECTION_QUERY + """
